@@ -18,8 +18,9 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl -fsS http://localhost:8080/health || exit 1
+# Health checks are wired at the platform level (ALB target group on AWS,
+# App Service health check on Azure) against GET /health. The aspnet runtime
+# image has no curl, so there is no Docker-level HEALTHCHECK here.
 
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Billing.Api.dll"]

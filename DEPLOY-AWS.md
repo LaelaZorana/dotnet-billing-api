@@ -54,7 +54,7 @@ aws secretsmanager create-secret \
   --region $REGION
 ```
 
-In the task definition below, the secret arrives as the environment variable `ConnectionStrings__Billing`. The double underscore is how ASP.NET Core maps environment variables onto the `ConnectionStrings:Billing` config key, so the app picks it up with zero code changes.
+In the task definition below, the secret arrives as the environment variable `ConnectionStrings__Billing`. The `__` in the name is how ASP.NET Core maps environment variables onto the `ConnectionStrings:Billing` config key, so the app picks it up with zero code changes.
 
 ## 4. Cluster, task definition, service
 
