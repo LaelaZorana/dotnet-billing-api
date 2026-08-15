@@ -10,6 +10,7 @@ public class BillingDbContext : DbContext
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,6 +48,18 @@ public class BillingDbContext : DbContext
             b.Property(i => i.Currency).HasMaxLength(3).IsRequired();
             b.Property(i => i.Amount).HasPrecision(18, 2);
             b.Property(i => i.Status).HasConversion<string>().HasMaxLength(20);
+            b.HasMany(i => i.Lines)
+                .WithOne(l => l.Invoice)
+                .HasForeignKey(l => l.InvoiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<InvoiceLine>(b =>
+        {
+            b.HasKey(l => l.Id);
+            b.Property(l => l.Description).HasMaxLength(200).IsRequired();
+            b.Property(l => l.UnitAmount).HasPrecision(18, 2);
+            b.Ignore(l => l.LineTotal);
         });
     }
 }

@@ -19,6 +19,7 @@ public class Invoice
     public DateTime IssuedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime DueAtUtc { get; set; }
     public DateTime? PaidAtUtc { get; set; }
+    public List<InvoiceLine> Lines { get; set; } = new();
 
     public void MarkPaid(DateTime nowUtc)
     {

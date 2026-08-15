@@ -50,6 +50,18 @@ dotnet run --project src/Billing.Api
 
 Then open http://localhost:5000/swagger (or whatever port Kestrel prints). The database file is created on first run.
 
+### Seeding development data
+
+An empty billing system doesn't tell you much, so there's a dev-only seeder that fills the database with data shaped like real usage:
+
+```bash
+dotnet run --project src/Billing.Api -- --seed
+```
+
+That drops and recreates the database, writes about 20 customers with fictional names on reserved example domains, one subscription each across five plans, and a few months of invoices with line items (base plan, extra seats, usage overage). Subscription states are mixed, roughly 60% active, 20% cancelled, 20% past due, and older invoices are mostly paid while newer ones stay open. A past due subscription always has its latest invoice open, because that's what past due means. The generator uses a fixed random seed, so reruns produce the same dataset.
+
+The seeder refuses to run outside the Development environment, and it exits after seeding rather than starting the server. Run the normal command afterwards and browse the data through Swagger.
+
 Or with Docker:
 
 ```bash

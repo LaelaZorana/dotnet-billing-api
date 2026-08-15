@@ -53,6 +53,24 @@ try
     {
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
+
+        if (args.Contains("--seed"))
+        {
+            if (!app.Environment.IsDevelopment())
+            {
+                Log.Fatal("--seed only runs in the Development environment.");
+                return;
+            }
+
+            db.Database.EnsureDeleted();
+            db.Database.EnsureCreated();
+            var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+            DevDataSeeder.Seed(db, clock.UtcNow);
+            Log.Information("Seeded development data: {Customers} customers, {Subscriptions} subscriptions, {Invoices} invoices.",
+                db.Customers.Count(), db.Subscriptions.Count(), db.Invoices.Count());
+            return;
+        }
+
         db.Database.EnsureCreated();
     }
 
